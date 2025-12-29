@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacecraft - AI-Assisted Marathon Training Guidance</title>
+    <meta name="description" content="Marathon training guidance delivered through WhatsApp. AI-assisted coaching focused on consistency, pacing, and habit-building for recreational runners.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primary: #1a4d2e;
+            --color-primary-light: #2d6a4f;
+            --color-accent: #f77f00;
+            --color-accent-light: #fcbf49;
+            --color-dark: #0a1612;
+            --color-text: #1e3a2e;
+            --color-text-light: #4a6358;
+            --color-bg: #fafaf9;
+            --color-surface: #ffffff;
+            --color-border: #e8ebe9;
+            
+            --font-display: 'Crimson Pro', serif;
+            --font-body: 'DM Sans', sans-serif;
+            
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            color: var(--color-text);
+            background: var(--color-bg);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(250, 250, 249, 0.9);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--color-border);
+            animation: slideDown 0.6s var(--ease-out-expo);
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: var(--color-text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--color-accent);
+            transition: width 0.3s var(--ease-out-expo);
+        }
+        
+        .nav-links a:hover {
+            color: var(--color-primary);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .cta-button {
+            background: var(--color-primary);
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s var(--ease-out-expo);
+            border: 2px solid var(--color-primary);
+        }
+        
+        .cta-button:hover {
+            background: var(--color-primary-light);
+            border-color: var(--color-primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 77, 46, 0.2);
+        }
+        
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .menu-toggle span {
+            width: 25px;
+            height: 2px;
+            background: var(--color-primary);
+            transition: all 0.3s ease;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            background: linear-gradient(135deg, #fafaf9 0%, #f0f4f1 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(26, 77, 46, 0.03) 0%, transparent 70%);
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(5deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+        
+        .hero-content {
+            max-width: 1400px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-text {
+            animation: fadeInUp 0.8s var(--ease-out-expo) 0.2s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero-text h1 {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            line-height: 1.1;
+            color: var(--color-primary);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+        }
+        
+        .hero-text .highlight {
+            color: var(--color-accent);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .hero-text p {
+            font-size: 1.25rem;
+            color: var(--color-text-light);
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+            max-width: 540px;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--ease-out-expo);
+            border: 2px solid var(--color-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .btn-primary:hover {
+            background: var(--color-primary-light);
+            border-color: var(--color-primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(26, 77, 46, 0.25);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-primary);
+            padding: 1rem 2.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--ease-out-expo);
+            border: 2px solid var(--color-primary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--color-primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(26, 77, 46, 0.15);
+        }
+        
+        .hero-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeInUp 0.8s var(--ease-out-expo) 0.4s both;
+        }
+        
+        .phone-mockup {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+        }
+        
+        .phone-frame {
+            background: #1e1e1e;
+            border-radius: 45px;
+            padding: 18px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .phone-screen {
+            background: white;
+            border-radius: 35px;
+            overflow: hidden;
+            aspect-ratio: 9/19.5;
+        }
+        
+        .whatsapp-chat {
+            padding: 1.5rem 1rem;
+            background: #e5ddd5;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .chat-header {
+            background: var(--color-primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: -1.5rem -1rem 1rem;
+        }
+        
+        .chat-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--color-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .chat-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            max-width: 85%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            animation: slideIn 0.4s ease-out both;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message-received {
+            background: white;
+            align-self: flex-start;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        
+        .message-sent {
+            background: #dcf8c6;
+            align-self: flex-end;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        
+        .message:nth-child(2) { animation-delay: 0.6s; }
+        .message:nth-child(3) { animation-delay: 1s; }
+        .message:nth-child(4) { animation-delay: 1.4s; }
+        
+        /* Section Styles */
+        section {
+            padding: 6rem 2rem;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        
+        .section-label {
+            font-size: 0.9rem;
+            color: var(--color-accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .section-subtitle {
+            font-size: 1.25rem;
+            color: var(--color-text-light);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+        
+        /* Problem Section */
+        .problem-section {
+            background: var(--color-surface);
+        }
+        
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .problem-card {
+            padding: 2rem;
+            background: var(--color-bg);
+            border-radius: 16px;
+            border: 1px solid var(--color-border);
+            transition: all 0.4s var(--ease-out-expo);
+        }
+        
+        .problem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(26, 77, 46, 0.1);
+            border-color: var(--color-primary);
+        }
+        
+        .problem-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.75rem;
+        }
+        
+        .problem-card h3 {
+            font-size: 1.3rem;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .problem-card p {
+            color: var(--color-text-light);
+            line-height: 1.7;
+        }
+        
+        /* Solution Section */
+        .solution-section {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            color: white;
+        }
+        
+        .solution-section .section-label {
+            color: var(--color-accent-light);
+        }
+        
+        .solution-section .section-title {
+            color: white;
+        }
+        
+        .solution-section .section-subtitle {
+            color: rgba(255, 255, 255, 0.85);
+        }
+        
+        .solution-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+        
+        .feature {
+            text-align: center;
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.2rem;
+            transition: all 0.4s var(--ease-out-expo);
+        }
+        
+        .feature:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .feature h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .feature p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+        }
+        
+        /* How It Works */
+        .how-it-works {
+            background: var(--color-bg);
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+            position: relative;
+        }
+        
+        .step {
+            position: relative;
+            padding: 2.5rem;
+            background: var(--color-surface);
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s var(--ease-out-expo);
+        }
+        
+        .step:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(26, 77, 46, 0.12);
+        }
+        
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: 2.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(247, 127, 0, 0.3);
+        }
+        
+        .step h3 {
+            font-size: 1.4rem;
+            color: var(--color-primary);
+            margin: 2rem 0 1rem;
+            font-weight: 600;
+        }
+        
+        .step p {
+            color: var(--color-text-light);
+            line-height: 1.7;
+        }
+        
+        /* Why Choose Section */
+        .why-choose {
+            background: var(--color-surface);
+        }
+        
+        .advantages {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .advantage {
+            display: flex;
+            gap: 1.5rem;
+            padding: 2rem;
+            background: var(--color-bg);
+            border-radius: 16px;
+            border-left: 4px solid var(--color-accent);
+            transition: all 0.3s var(--ease-out-expo);
+        }
+        
+        .advantage:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        
+        .advantage-icon {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: var(--color-accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .advantage-content h3 {
+            font-size: 1.2rem;
+            color: var(--color-primary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .advantage-content p {
+            color: var(--color-text-light);
+            line-height: 1.6;
+        }
+        
+        /* AI Section */
+        .ai-section {
+            background: linear-gradient(135deg, #0a1612 0%, #1a4d2e 100%);
+            color: white;
+        }
+        
+        .ai-section .section-label {
+            color: var(--color-accent-light);
+        }
+        
+        .ai-section .section-title {
+            color: white;
+        }
+        
+        .ai-section .section-subtitle {
+            color: rgba(255, 255, 255, 0.85);
+        }
+        
+        .ai-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin-top: 3rem;
+        }
+        
+        .ai-principles {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .ai-principle {
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s var(--ease-out-expo);
+        }
+        
+        .ai-principle:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(8px);
+        }
+        
+        .ai-principle h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .ai-principle p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+        }
+        
+        .ai-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .ai-diagram {
+            text-align: center;
+        }
+        
+        .ai-diagram h4 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+        
+        .diagram-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .flow-item {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border-left: 4px solid var(--color-accent);
+        }
+        
+        /* Trust Section */
+        .trust-section {
+            background: var(--color-bg);
+        }
+        
+        .trust-pillars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+        
+        .trust-pillar {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--color-surface);
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s var(--ease-out-expo);
+        }
+        
+        .trust-pillar:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(26, 77, 46, 0.12);
+        }
+        
+        .trust-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+        }
+        
+        .trust-pillar h3 {
+            font-size: 1.4rem;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .trust-pillar p {
+            color: var(--color-text-light);
+            line-height: 1.7;
+        }
+        
+        /* About Section */
+        .about-section {
+            background: var(--color-surface);
+        }
+        
+        .about-content {
+            max-width: 800px;
+            margin: 3rem auto 0;
+            text-align: center;
+        }
+        
+        .about-content p {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: var(--color-text);
+            margin-bottom: 1.5rem;
+        }
+        
+        .about-content .disclaimer {
+            margin-top: 2.5rem;
+            padding: 2rem;
+            background: #fff8f0;
+            border-left: 4px solid var(--color-accent);
+            border-radius: 12px;
+            text-align: left;
+        }
+        
+        .disclaimer strong {
+            color: var(--color-primary);
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            color: white;
+            text-align: center;
+            padding: 6rem 2rem;
+        }
+        
+        .cta-content h2 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .cta-content p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-white {
+            background: white;
+            color: var(--color-accent);
+            padding: 1.2rem 3rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.4s var(--ease-out-expo);
+            border: 2px solid white;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .btn-white:hover {
+            background: transparent;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--color-dark);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 4rem 2rem 2rem;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .footer-brand h3 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-brand p {
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-section h4 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--color-accent-light);
+        }
+        
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .footer-bottom p {
+            font-size: 0.9rem;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            background: var(--color-accent);
+            transform: translateY(-3px);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 968px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+            }
+            
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+            
+            .hero-text p {
+                margin: 0 auto 2rem;
+            }
+            
+            .hero-buttons {
+                justify-content: center;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .ai-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .advantages {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .cta-content h2 {
+                font-size: 2.5rem;
+            }
+            
+            .phone-mockup {
+                max-width: 300px;
+            }
+        }
+        
+        /* Scroll animations */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s var(--ease-out-expo);
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">Pacecraft</a>
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#problem">The Problem</a></li>
+                <li><a href="#solution">Solution</a></li>
+                <li><a href="#how">How It Works</a></li>
+                <li><a href="#why">Why Us</a></li>
+                <li><a href="#trust">Trust</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <a href="#contact" class="cta-button">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Marathon Training, <span class="highlight">Simplified</span></h1>
+                <p>AI-assisted coaching delivered through WhatsApp. Built for real runners with real lives. No dashboards, no complexity—just consistent guidance to help you reach the finish line.</p>
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn-primary">
+                        <span>Start Your Journey</span>
+                        <span>→</span>
+                    </a>
+                    <a href="#how" class="btn-secondary">Learn How</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="phone-mockup">
+                    <div class="phone-frame">
+                        <div class="phone-screen">
+                            <div class="whatsapp-chat">
+                                <div class="chat-header">
+                                    <div class="chat-avatar">P</div>
+                                    <div class="chat-name">Pacecraft</div>
+                                </div>
+                                <div class="message message-received">Good morning! Ready for today's 8km easy run? Remember, keep your pace conversational.</div>
+                                <div class="message message-sent">Just finished! Felt great today.</div>
+                                <div class="message message-received">Excellent consistency this week! You've completed 4/4 runs. Your pacing is improving—let's add 2km to Sunday's long run.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section id="problem" class="problem-section">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">The Challenge</div>
+                <h2 class="section-title">Why Marathon Training Fails</h2>
+                <p class="section-subtitle">Recreational runners face unique challenges that generic apps and plans don't solve.</p>
+            </div>
+            <div class="problem-grid">
+                <div class="problem-card scroll-reveal">
+                    <div class="problem-icon">📅</div>
+                    <h3>Inconsistent Training</h3>
+                    <p>Work, family, and life get in the way. Training plans fall apart when reality doesn't match the schedule.</p>
+                </div>
+                <div class="problem-card scroll-reveal">
+                    <div class="problem-icon">🌊</div>
+                    <h3>Information Overload</h3>
+                    <p>Too many YouTube videos, blogs, and conflicting advice. Runners need clarity, not more data.</p>
+                </div>
+                <div class="problem-card scroll-reveal">
+                    <div class="problem-icon">⏱️</div>
+                    <h3>Poor Pacing Awareness</h3>
+                    <p>Running too fast too soon leads to burnout or injury. Most runners lack the guidance to pace correctly.</p>
+                </div>
+                <div class="problem-card scroll-reveal">
+                    <div class="problem-icon">💪</div>
+                    <h3>Motivation Gaps</h3>
+                    <p>Marathon training takes months. Staying disciplined and motivated without day-to-day support is tough.</p>
+                </div>
+                <div class="problem-card scroll-reveal">
+                    <div class="problem-icon">📱</div>
+                    <h3>Complex Apps</h3>
+                    <p>Dashboard-heavy apps require effort to navigate. Runners want simple, timely guidance—not another screen to check.</p>
+                </div>
+                <div class="problem-card scroll-reveal">
+                    <div class="problem-icon">🎯</div>
+                    <h3>Generic Plans</h3>
+                    <p>One-size-fits-all training plans don't adapt to individual progress, fatigue, or life circumstances.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section id="solution" class="solution-section">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">The Pacecraft Way</div>
+                <h2 class="section-title">Structure Without Complexity</h2>
+                <p class="section-subtitle">AI-assisted marathon coaching designed for the way real runners train—through simple, conversational guidance.</p>
+            </div>
+            <div class="solution-features">
+                <div class="feature scroll-reveal">
+                    <div class="feature-icon">💬</div>
+                    <h3>WhatsApp-First</h3>
+                    <p>No new app to learn. Training guidance arrives where you already communicate—simple, familiar, and frictionless.</p>
+                </div>
+                <div class="feature scroll-reveal">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Clarity Over Data</h3>
+                    <p>We don't overwhelm you with metrics. You get clear, actionable guidance when you need it most.</p>
+                </div>
+                <div class="feature scroll-reveal">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Adaptive Guidance</h3>
+                    <p>Your training evolves based on your inputs—fatigue, progress, and real-life constraints are accounted for.</p>
+                </div>
+                <div class="feature scroll-reveal">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Daily Support</h3>
+                    <p>Timely nudges, weekly reflections, and pacing insights help you stay consistent throughout your journey.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how" class="how-it-works">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">The Process</div>
+                <h2 class="section-title">How Pacecraft Works</h2>
+                <p class="section-subtitle">Simple, consent-based guidance that fits into your life.</p>
+            </div>
+            <div class="steps">
+                <div class="step scroll-reveal">
+                    <div class="step-number">1</div>
+                    <h3>Opt In via WhatsApp</h3>
+                    <p>Connect with Pacecraft voluntarily. Share your marathon goals and current training level to get started.</p>
+                </div>
+                <div class="step scroll-reveal">
+                    <div class="step-number">2</div>
+                    <h3>Share Your Inputs</h3>
+                    <p>Tell us about your runs, how you're feeling, and any constraints. Simple conversational updates—no complex forms.</p>
+                </div>
+                <div class="step scroll-reveal">
+                    <div class="step-number">3</div>
+                    <h3>Receive Guidance</h3>
+                    <p>Get daily nudges, weekly reflections, pacing insights, and training structure recommendations tailored to your progress.</p>
+                </div>
+                <div class="step scroll-reveal">
+                    <div class="step-number">4</div>
+                    <h3>Evolve & Improve</h3>
+                    <p>As you train, our guidance adapts. You build consistency, improve pacing awareness, and gain confidence for race day.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Pacecraft -->
+    <section id="why" class="why-choose">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">Competitive Edge</div>
+                <h2 class="section-title">Why Choose Pacecraft</h2>
+                <p class="section-subtitle">We're different from generic apps and rigid training plans.</p>
+            </div>
+            <div class="advantages">
+                <div class="advantage scroll-reveal">
+                    <div class="advantage-icon">✨</div>
+                    <div class="advantage-content">
+                        <h3>No Learning Curve</h3>
+                        <p>WhatsApp-first means you're already familiar with the platform. No time wasted learning a new interface.</p>
+                    </div>
+                </div>
+                <div class="advantage scroll-reveal">
+                    <div class="advantage-icon">💡</div>
+                    <div class="advantage-content">
+                        <h3>Human-Aligned AI</h3>
+                        <p>Our AI assists with insights, but recommendations follow proven human coaching principles—never blindly algorithmic.</p>
+                    </div>
+                </div>
+                <div class="advantage scroll-reveal">
+                    <div class="advantage-icon">🏃</div>
+                    <div class="advantage-content">
+                        <h3>Built for Real Life</h3>
+                        <p>Designed for working professionals who balance training with family, work, and life. Adaptive and realistic.</p>
+                    </div>
+                </div>
+                <div class="advantage scroll-reveal">
+                    <div class="advantage-icon">🔒</div>
+                    <div class="advantage-content">
+                        <h3>Ethical & Transparent</h3>
+                        <p>We don't sell your data. We're clear about how AI is used. You can opt out anytime.</p>
+                </div>
+                </div>
+                <div class="advantage scroll-reveal">
+                    <div class="advantage-icon">📊</div>
+                    <div class="advantage-content">
+                        <h3>Lightweight & Accessible</h3>
+                        <p>No dashboards to check constantly. Guidance comes to you conversationally when it matters most.</p>
+                    </div>
+                </div>
+                <div class="advantage scroll-reveal">
+                    <div class="advantage-icon">🎓</div>
+                    <div class="advantage-content">
+                        <h3>Habit-Focused</h3>
+                        <p>We prioritize consistency and sustainable habits over intensity—helping you build a training rhythm that lasts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Section -->
+    <section id="ai" class="ai-section">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">AI-Assisted Approach</div>
+                <h2 class="section-title">How AI Supports Your Training</h2>
+                <p class="section-subtitle">AI assists, but doesn't replace, proven human coaching principles.</p>
+            </div>
+            <div class="ai-content">
+                <div class="ai-principles">
+                    <div class="ai-principle scroll-reveal">
+                        <h3>🧠 Pattern Recognition</h3>
+                        <p>AI identifies trends in your training—consistency patterns, fatigue signals, and pacing tendencies—to provide context-aware suggestions.</p>
+                    </div>
+                    <div class="ai-principle scroll-reveal">
+                        <h3>⚖️ Balanced Recommendations</h3>
+                        <p>Suggestions are explainable and grounded in established training principles. We avoid overfitting and promote sustainability over intensity.</p>
+                    </div>
+                    <div class="ai-principle scroll-reveal">
+                        <h3>🚨 Risk Awareness</h3>
+                        <p>AI detects potential overtraining patterns based on your inputs—without making medical claims or diagnoses.</p>
+                    </div>
+                    <div class="ai-principle scroll-reveal">
+                        <h3>🎯 Informed Decisions</h3>
+                        <p>You stay in control. Our AI-assisted insights help you make better training decisions, not automatic ones.</p>
+                    </div>
+                </div>
+                <div class="ai-visual">
+                    <div class="ai-diagram">
+                        <h4>AI + Human Principles</h4>
+                        <div class="diagram-flow">
+                            <div class="flow-item">Your training inputs & feedback</div>
+                            <div class="flow-item">AI pattern analysis</div>
+                            <div class="flow-item">Human coaching logic</div>
+                            <div class="flow-item">Personalized guidance</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Section -->
+    <section id="trust" class="trust-section">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">Our Commitment</div>
+                <h2 class="section-title">Trust, Privacy & Ethics</h2>
+                <p class="section-subtitle">We take your privacy and trust seriously. Transparency is core to everything we do.</p>
+            </div>
+            <div class="trust-pillars">
+                <div class="trust-pillar scroll-reveal">
+                    <div class="trust-icon">🔒</div>
+                    <h3>Privacy First</h3>
+                    <p>We never sell or share your data. Your training information stays private and is used only to improve your guidance.</p>
+                </div>
+                <div class="trust-pillar scroll-reveal">
+                    <div class="trust-icon">⚕️</div>
+                    <h3>Non-Medical</h3>
+                    <p>Pacecraft is not a healthcare service. We provide training guidance, not medical advice or injury diagnosis.</p>
+                </div>
+                <div class="trust-pillar scroll-reveal">
+                    <div class="trust-icon">🤝</div>
+                    <h3>Full Control</h3>
+                    <p>You can opt out or request data deletion at any time. Your participation is always voluntary and consent-based.</p>
+                </div>
+                <div class="trust-pillar scroll-reveal">
+                    <div class="trust-icon">📖</div>
+                    <h3>Transparent AI</h3>
+                    <p>We clearly explain how AI is used in our service. Recommendations are understandable and accountable.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="section-header scroll-reveal">
+                <div class="section-label">About Us</div>
+                <h2 class="section-title">Building Better Training</h2>
+            </div>
+            <div class="about-content scroll-reveal">
+                <p>Pacecraft is a digital fitness and endurance training startup focused on helping marathon and long-distance runners achieve their goals through structured, AI-assisted guidance.</p>
+                <p>We believe that runners don't need more data—they need clarity, consistency, and timely support. Our WhatsApp-first approach delivers coaching guidance without the complexity of traditional fitness apps.</p>
+                <p>Founded on principles of transparency, ethics, and sustainable training, Pacecraft is designed for real runners balancing marathons with real lives.</p>
+                <div class="disclaimer">
+                    <strong>Important:</strong> Pacecraft is not a medical or healthcare service. We do not diagnose injuries, prescribe treatments, or provide medical advice. Our service focuses on training structure, habit-building, pacing awareness, and motivation. Always consult qualified healthcare professionals for medical concerns.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contact" class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Transform Your Training?</h2>
+            <p>Join early adopters who are training smarter, not harder.</p>
+            <div class="cta-buttons">
+                <a href="https://wa.me/yourphonenumber" class="btn-white" target="_blank">
+                    <span>Start on WhatsApp</span>
+                    <span>💬</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3>Pacecraft</h3>
+                <p>AI-assisted marathon training guidance for real runners with real lives.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Product</h4>
+                <ul class="footer-links">
+                    <li><a href="#how">How It Works</a></li>
+                    <li><a href="#why">Why Pacecraft</a></li>
+                    <li><a href="#ai">AI Approach</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul class="footer-links">
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#trust">Trust & Privacy</a></li>
+                    <li><a href="mailto:contact@pacecraft.fit">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul class="footer-links">
+                    <li><a href="#privacy">Privacy Policy</a></li>
+                    <li><a href="#terms">Terms of Service</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Pacecraft. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#" aria-label="Twitter">𝕏</a>
+                <a href="#" aria-label="Instagram">📷</a>
+                <a href="#" aria-label="LinkedIn">in</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Mobile menu toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+
+        menuToggle?.addEventListener('click', () => {
+            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    // Close mobile menu if open
+                    if (window.innerWidth <= 968) {
+                        navLinks.style.display = 'none';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
